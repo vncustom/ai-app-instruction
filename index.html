@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI System Instruction Generator – Biến ý tưởng thành System Prompt chuyên nghiệp</title>
+  <meta name="description"
+    content="Công cụ AI giúp biến ý tưởng ứng dụng thành System Instruction hoàn chỉnh cho Google AI Studio. Hỗ trợ nhập ý tưởng văn bản và phân tích từ ảnh." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    /* =============================================
+       DESIGN TOKENS & RESET
+    ============================================= */
+    :root {
+      --primary: #5B5BD6;
+      --primary-light: #7B7FE8;
+      --primary-dark: #4040B8;
+      --secondary: #9B59B6;
+      --accent: #F59E0B;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --bg-page: #F0F0FF;
+      --bg-card: #FFFFFF;
+      --bg-card2: #F8F8FF;
+      --text-primary: #1E1B4B;
+      --text-secondary: #6B7280;
+      --text-muted: #9CA3AF;
+      --border: #E5E7EB;
+      --border-focus: #5B5BD6;
+      --shadow-sm: 0 1px 3px rgba(91, 91, 214, 0.08);
+      --shadow-md: 0 4px 16px rgba(91, 91, 214, 0.12);
+      --shadow-lg: 0 8px 32px rgba(91, 91, 214, 0.18);
+      --shadow-xl: 0 16px 48px rgba(91, 91, 214, 0.22);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =============================================
+       BACKGROUND DECORATION
+    ============================================= */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(91, 91, 214, 0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 110%, rgba(155, 89, 182, 0.14) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* =============================================
+       HEADER / NAVBAR
+    ============================================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(91, 91, 214, 0.10);
+      box-shadow: 0 2px 12px rgba(91, 91, 214, 0.08);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(91, 91, 214, 0.35);
+    }
+
+    .logo-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* Model selector pills in header */
+    .model-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+
+    .model-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .model-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .model-pill {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      transition: all var(--transition);
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .model-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .model-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+      box-shadow: 0 3px 10px rgba(91, 91, 214, 0.35);
+    }
+
+    .model-pill .badge-default {
+      font-size: 9px;
+      background: var(--accent);
+      color: white;
+      border-radius: 4px;
+      padding: 1px 4px;
+      margin-left: 4px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    /* Settings button */
+    .btn-settings {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .btn-settings:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-settings .api-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      border: 2px solid white;
+    }
+
+    .btn-settings .api-badge.missing {
+      background: var(--error);
+    }
+
+    /* API key hint ribbon */
+    .api-hint-ribbon {
+      position: fixed;
+      top: 64px;
+      right: 0;
+      background: var(--error);
+      color: white;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 0 0 0 var(--radius-sm);
+      z-index: 99;
+      animation: slideInRight 0.4s ease;
+      cursor: pointer;
+    }
+
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* =============================================
+       MAIN LAYOUT
+    ============================================= */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    /* =============================================
+       HERO SECTION
+    ============================================= */
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    .hero-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      box-shadow: 0 8px 24px rgba(91, 91, 214, 0.35);
+      margin-bottom: 18px;
+      animation: pulse 2.5s ease infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 8px 24px rgba(91, 91, 214, 0.35);
+      }
+
+      50% {
+        box-shadow: 0 12px 32px rgba(91, 91, 214, 0.5);
+      }
+    }
+
+    .hero-icon i {
+      font-size: 28px;
+      color: white;
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 5vw, 38px);
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    /* =============================================
+       CARD
+    ============================================= */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(91, 91, 214, 0.08);
+      overflow: hidden;
+      animation: fadeInUp 0.5s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =============================================
+       TABS
+    ============================================= */
+    .tabs {
+      display: flex;
+      padding: 16px 16px 0;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 16px;
+      border: none;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all var(--transition);
+      color: var(--text-secondary);
+      background: var(--bg-card2);
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+      background: rgba(91, 91, 214, 0.06);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: 0 -2px 0 var(--primary) inset;
+    }
+
+    /* =============================================
+       TAB PANELS
+    ============================================= */
+    .tab-panel {
+      display: none;
+      padding: 24px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* =============================================
+       FORM ELEMENTS
+    ============================================= */
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    label.field-label span {
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-left: 4px;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      transition: all var(--transition);
+      outline: none;
+      resize: vertical;
+    }
+
+    textarea:focus,
+    input:focus,
+    select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(91, 91, 214, 0.12);
+    }
+
+    textarea::placeholder,
+    input::placeholder {
+      color: var(--text-muted);
+    }
+
+    textarea#idea-input {
+      min-height: 160px;
+      line-height: 1.6;
+    }
+
+    /* Image upload zone */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      background: var(--bg-card2);
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: var(--primary);
+      background: rgba(91, 91, 214, 0.04);
+    }
+
+    .upload-zone .upload-icon {
+      font-size: 40px;
+      color: var(--primary);
+      margin-bottom: 12px;
+      opacity: 0.7;
+    }
+
+    .upload-zone p {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .upload-zone strong {
+      color: var(--primary);
+    }
+
+    #image-preview-wrap {
+      display: none;
+      margin-top: 16px;
+      position: relative;
+    }
+
+    #image-preview {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-remove-image {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--error);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Extra context input for image tab */
+    .extra-context-row {
+      margin-top: 16px;
+    }
+
+    /* =============================================
+       ACTION BUTTONS
+    ============================================= */
+    .btn-generate {
+      width: 100%;
+      margin-top: 20px;
+      padding: 15px 24px;
+      border: none;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all var(--transition);
+      box-shadow: 0 4px 16px rgba(91, 91, 214, 0.35);
+      letter-spacing: 0.01em;
+    }
+
+    .btn-generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(91, 91, 214, 0.45);
+    }
+
+    .btn-generate:active {
+      transform: translateY(0);
+    }
+
+    .btn-generate:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn {
+      padding: 9px 18px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all var(--transition);
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 2px 8px rgba(91, 91, 214, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(91, 91, 214, 0.4);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: rgba(91, 91, 214, 0.06);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+
+    /* =============================================
+       LOADING STATE
+    ============================================= */
+    .loading-section {
+      display: none;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .loading-section.active {
+      display: block;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(91, 91, 214, 0.15);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 18px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 320px;
+      margin: 20px auto 0;
+    }
+
+    .loading-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: color var(--transition);
+    }
+
+    .loading-step.active {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .loading-step.done {
+      color: var(--success);
+    }
+
+    .loading-step .step-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* =============================================
+       OUTPUT SECTION
+    ============================================= */
+    #output-section {
+      display: none;
+      margin-top: 24px;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    #output-section.active {
+      display: block;
+    }
+
+    .output-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(91, 91, 214, 0.1);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .output-header {
+      padding: 18px 24px;
+      background: linear-gradient(135deg, rgba(91, 91, 214, 0.06), rgba(155, 89, 182, 0.06));
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .output-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .output-header-left i {
+      font-size: 20px;
+      color: var(--primary);
+    }
+
+    .output-header-left h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .output-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* The actual rendered output */
+    #output-rendered {
+      padding: 24px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-primary);
+      max-height: 600px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+
+    /* Markdown rendered styles */
+    #output-rendered h1 {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 20px 0 10px;
+      color: var(--primary);
+    }
+
+    #output-rendered h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 18px 0 8px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #output-rendered h3 {
+      font-size: 14.5px;
+      font-weight: 600;
+      margin: 14px 0 6px;
+      color: var(--text-primary);
+    }
+
+    #output-rendered p {
+      margin: 6px 0;
+    }
+
+    #output-rendered ul,
+    #output-rendered ol {
+      padding-left: 20px;
+      margin: 6px 0;
+    }
+
+    #output-rendered li {
+      margin: 4px 0;
+    }
+
+    #output-rendered code {
+      background: rgba(91, 91, 214, 0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-family: 'Consolas', monospace;
+      color: var(--primary);
+    }
+
+    #output-rendered pre {
+      background: #1E1B4B;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    #output-rendered pre code {
+      background: none;
+      color: #E2E8F0;
+      font-size: 12.5px;
+      padding: 0;
+    }
+
+    #output-rendered strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    #output-rendered hr {
+      border: none;
+      border-top: 1.5px solid var(--border);
+      margin: 16px 0;
+    }
+
+    #output-rendered blockquote {
+      border-left: 3px solid var(--primary);
+      padding: 8px 16px;
+      margin: 10px 0;
+      background: rgba(91, 91, 214, 0.04);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    /* Raw text view */
+    #output-raw {
+      display: none;
+      padding: 20px 24px;
+    }
+
+    #output-raw textarea {
+      min-height: 480px;
+      font-family: 'Consolas', monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      resize: vertical;
+      border-radius: var(--radius-md);
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-card2);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .view-toggle-btn {
+      padding: 4px 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+
+    .view-toggle-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Token counter */
+    .token-info {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 8px 24px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .token-info span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* =============================================
+       HISTORY SIDEBAR / SECTION
+    ============================================= */
+    #history-section {
+      margin-top: 32px;
+      animation: fadeInUp 0.5s ease;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .history-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .history-item:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    .history-item-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(91, 91, 214, 0.12), rgba(155, 89, 182, 0.12));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 15px;
+    }
+
+    .history-item-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-item-idea {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .history-item-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      transition: all var(--transition);
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-card2);
+      color: var(--primary);
+    }
+
+    .btn-icon.danger:hover {
+      color: var(--error);
+    }
+
+    .empty-history {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-history i {
+      font-size: 36px;
+      margin-bottom: 10px;
+      opacity: 0.4;
+    }
+
+    .empty-history p {
+      font-size: 14px;
+    }
+
+    /* =============================================
+       MODAL
+    ============================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 40, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      width: 100%;
+      max-width: 480px;
+      transform: translateY(20px) scale(0.97);
+      transition: transform var(--transition);
+      overflow: hidden;
+    }
+
+    .modal-overlay.active .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-header h3 i {
+      color: var(--primary);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card2);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all var(--transition);
+    }
+
+    .modal-close:hover {
+      background: var(--border);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* API key field with toggle */
+    .input-password-wrap {
+      position: relative;
+    }
+
+    .input-password-wrap input {
+      padding-right: 44px;
+    }
+
+    .btn-toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 4px;
+      transition: color var(--transition);
+    }
+
+    .btn-toggle-pass:hover {
+      color: var(--primary);
+    }
+
+    .api-guide {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: rgba(91, 91, 214, 0.06);
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(91, 91, 214, 0.12);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .api-guide a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .api-guide a:hover {
+      text-decoration: underline;
+    }
+
+    /* =============================================
+       TOAST NOTIFICATIONS
+    ============================================= */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 500;
+      max-width: 340px;
+      animation: toastIn 0.3s ease;
+      border-left: 3px solid var(--primary);
+    }
+
+    .toast.success {
+      border-left-color: var(--success);
+    }
+
+    .toast.error {
+      border-left-color: var(--error);
+    }
+
+    .toast.warning {
+      border-left-color: var(--warning);
+    }
+
+    .toast i {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .toast.success i {
+      color: var(--success);
+    }
+
+    .toast.error i {
+      color: var(--error);
+    }
+
+    .toast.warning i {
+      color: var(--warning);
+    }
+
+    .toast.info i {
+      color: var(--primary);
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateX(100%);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .toast.hiding {
+      animation: toastOut 0.3s ease forwards;
+    }
+
+    @keyframes toastOut {
+      to {
+        opacity: 0;
+        transform: translateX(120%);
+      }
+    }
+
+    /* =============================================
+       TIPS / EXAMPLES
+    ============================================= */
+    .tips-section {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(91, 91, 214, 0.04), rgba(155, 89, 182, 0.04));
+      border: 1px solid rgba(91, 91, 214, 0.10);
+      border-radius: var(--radius-md);
+    }
+
+    .tips-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tip-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tip-chip {
+      padding: 5px 12px;
+      background: white;
+      border: 1px solid rgba(91, 91, 214, 0.2);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .tip-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(91, 91, 214, 0.04);
+    }
+
+    /* =============================================
+       SCROLLBAR
+    ============================================= */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(91, 91, 214, 0.2);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(91, 91, 214, 0.4);
+    }
+
+    /* =============================================
+       RESPONSIVE
+    ============================================= */
+    @media (max-width: 768px) {
+      .header-inner {
+        gap: 10px;
+        padding: 0 14px;
+      }
+
+      .logo-text {
+        display: none;
+      }
+
+      .model-label {
+        display: none;
+      }
+
+      .model-pill .badge-default {
+        display: none;
+      }
+
+      main {
+        padding: 20px 14px 60px;
+      }
+
+      .output-header {
+        padding: 14px 16px;
+      }
+
+      #output-rendered {
+        padding: 16px;
+      }
+
+      .output-actions {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .model-pill {
+        padding: 4px 10px;
+        font-size: 11.5px;
+      }
+
+      .btn-settings {
+        padding: 7px 11px;
+        font-size: 12px;
+      }
+
+      .tabs {
+        padding: 12px 12px 0;
+      }
+
+      .tab-panel {
+        padding: 16px;
+      }
+
+      .btn-generate {
+        font-size: 14px;
+      }
+    }
+
+    /* =============================================
+       WORD COUNT
+    ============================================= */
+    .field-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .char-count {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* =============================================
+       SHARE / COPY MODAL
+    ============================================= */
+    .fullscreen-output-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 40, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 250;
+      display: none;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .fullscreen-output-overlay.active {
+      display: flex;
+    }
+
+    .fullscreen-inner {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      flex: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-xl);
+    }
+
+    .fullscreen-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fullscreen-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fullscreen-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .fullscreen-body textarea {
+      min-height: 100%;
+      font-family: 'Consolas', monospace;
+      font-size: 13px;
+      border: none;
+      resize: none;
+    }
+
+    .fullscreen-body textarea:focus {
+      box-shadow: none;
+      border: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ======================== HEADER ======================== -->
+  <header>
+    <div class="header-inner">
+      <!-- Logo -->
+      <a href="#" class="logo" id="logo-link">
+        <div class="logo-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        <span class="logo-text">AI System Instruction Generator</span>
+      </a>
+
+      <!-- Model selector -->
+      <div class="model-selector">
+        <span class="model-label">Model AI:</span>
+        <div class="model-pills" id="model-pills">
+          <button class="model-pill active" data-model="gemini-flash-latest" id="pill-flash">
+            Gemini Flash <span class="badge-default">Default</span>
+          </button>
+          <button class="model-pill" data-model="gemini-3.1-pro-exp" id="pill-pro">
+            Gemini 3.1 Pro
+          </button>
+          <button class="model-pill" data-model="gemini-flash-lite-latest" id="pill-lite">
+            Gemini Flash Lite
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings button -->
+      <button class="btn-settings" id="btn-open-settings">
+        <i class="fa-solid fa-key"></i>
+        <span>Settings</span>
+        <span class="api-badge missing" id="api-status-badge"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- API hint ribbon (shown when no key) -->
+  <div class="api-hint-ribbon" id="api-hint-ribbon" onclick="openSettings()" style="display:none">
+    <i class="fa-solid fa-triangle-exclamation"></i> Lấy API key để sử dụng
+  </div>
+
+  <!-- ======================== MAIN ======================== -->
+  <main>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+      <h1>AI System Instruction Generator</h1>
+      <p>Biến ý tưởng của bạn thành System Instruction chuyên nghiệp</p>
+    </div>
+
+    <!-- MAIN CARD -->
+    <div class="card">
+
+      <!-- TABS -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-text" id="tab-btn-text">
+          <i class="fa-solid fa-pen-to-square"></i> Nhập ý tưởng
+        </button>
+        <button class="tab-btn" data-tab="tab-image" id="tab-btn-image">
+          <i class="fa-solid fa-image"></i> Phân tích từ ảnh
+        </button>
+      </div>
+
+      <!-- TAB: TEXT INPUT -->
+      <div class="tab-panel active" id="tab-text">
+        <div class="field-meta">
+          <label class="field-label" for="idea-input">
+            Mô tả ý tưởng ứng dụng của bạn
+            <span>(càng chi tiết kết quả càng tốt)</span>
+          </label>
+          <span class="char-count" id="char-count">0 ký tự</span>
+        </div>
+        <textarea id="idea-input"
+          placeholder="Viết ý tưởng của bạn vào đây...&#10;&#10;Ví dụ: Tạo app quản lý công việc nhóm, có tính năng phân công task, theo dõi tiến độ, chat nhóm, tích hợp AI để gợi ý ưu tiên công việc..."></textarea>
+
+        <!-- Example chips -->
+        <div class="tips-section">
+          <div class="tips-label"><i class="fa-solid fa-lightbulb"></i> Ý tưởng mẫu – Click để thử ngay</div>
+          <div class="tip-chips" id="tip-chips">
+            <span class="tip-chip"
+              data-idea="Tạo app học tiếng Anh với AI, có tính năng luyện phát âm, học từ vựng theo chủ đề, thi thử IELTS và theo dõi tiến độ học tập">📚
+              App học tiếng Anh AI</span>
+            <span class="tip-chip"
+              data-idea="Tạo app quản lý tài chính cá nhân: theo dõi thu chi, lập ngân sách, phân tích xu hướng chi tiêu bằng biểu đồ, AI gợi ý tiết kiệm">💰
+              Quản lý tài chính</span>
+            <span class="tip-chip"
+              data-idea="Tạo app viết blog với AI hỗ trợ: soạn outline, viết nháp, gợi ý SEO, tối ưu nội dung, lên lịch đăng bài và theo dõi tương tác">✍️
+              AI Blog Writer</span>
+            <span class="tip-chip"
+              data-idea="Tạo app hỗ trợ giáo viên tạo đề thi, soạn bài giảng, chấm điểm tự động bằng AI, tổng hợp báo cáo kết quả học sinh">🎓
+              Hỗ trợ giáo viên</span>
+            <span class="tip-chip"
+              data-idea="Tạo app gợi ý công thức nấu ăn theo nguyên liệu có sẵn, tính calo, lên thực đơn tuần, tích hợp AI để điều chỉnh theo chế độ ăn kiêng">🍳
+              Gợi ý nấu ăn AI</span>
+          </div>
+        </div>
+
+        <button class="btn-generate" id="btn-generate-text">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          Tạo lệnh lên ai.studio
+        </button>
+      </div>
+
+      <!-- TAB: IMAGE INPUT -->
+      <div class="tab-panel" id="tab-image">
+        <label class="field-label">Tải lên ảnh chụp / sơ đồ ý tưởng</label>
+
+        <div class="upload-zone" id="upload-zone">
+          <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+          <p><strong>Kéo & thả ảnh vào đây</strong> hoặc click để chọn file</p>
+          <p style="font-size:12px; margin-top:6px; color: var(--text-muted)">Hỗ trợ: JPG, PNG, WEBP, GIF (tối đa 5MB)
+          </p>
+          <input type="file" id="file-input" accept="image/*" style="display:none" />
+        </div>
+
+        <div id="image-preview-wrap">
+          <img id="image-preview" src="" alt="Preview" />
+          <button class="btn-remove-image" id="btn-remove-image" title="Xóa ảnh">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="extra-context-row">
+          <label class="field-label" for="image-context">
+            Bổ sung mô tả thêm <span>(tuỳ chọn)</span>
+          </label>
+          <textarea id="image-context" rows="3" placeholder="Thêm mô tả bổ sung cho ảnh (nếu cần)..."
+            style="min-height: 80px;"></textarea>
+        </div>
+
+        <button class="btn-generate" id="btn-generate-image">
+          <i class="fa-solid fa-magnifying-glass-plus"></i>
+          Phân tích ảnh & Tạo lệnh
+        </button>
+      </div>
+
+      <!-- LOADING -->
+      <div class="loading-section" id="loading-section">
+        <div class="spinner"></div>
+        <p style="font-size:15px; font-weight:600; color: var(--primary)">Đang tạo System Instruction...</p>
+        <p style="font-size:13px; color: var(--text-muted); margin-top:4px">AI đang phân tích và bổ sung tính năng cho ý
+          tưởng của bạn</p>
+        <div class="loading-steps" id="loading-steps">
+          <div class="loading-step active" data-step="0">
+            <span class="step-icon"><i class="fa-solid fa-circle-dot"></i></span>
+            Phân tích ý tưởng ban đầu...
+          </div>
+          <div class="loading-step" data-step="1">
+            <span class="step-icon"><i class="fa-regular fa-circle"></i></span>
+            Bổ sung tính năng còn thiếu...
+          </div>
+          <div class="loading-step" data-step="2">
+            <span class="step-icon"><i class="fa-regular fa-circle"></i></span>
+            Định dạng System Instruction...
+          </div>
+          <div class="loading-step" data-step="3">
+            <span class="step-icon"><i class="fa-regular fa-circle"></i></span>
+            Hoàn thiện & kiểm tra chất lượng...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== OUTPUT SECTION ===== -->
+    <div id="output-section">
+      <div class="output-card">
+        <div class="output-header">
+          <div class="output-header-left">
+            <i class="fa-solid fa-file-code"></i>
+            <h2>System Instruction đã tạo</h2>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <div class="view-toggle">
+              <button class="view-toggle-btn active" id="btn-view-rendered" onclick="switchView('rendered')">
+                <i class="fa-solid fa-eye"></i> Preview
+              </button>
+              <button class="view-toggle-btn" id="btn-view-raw" onclick="switchView('raw')">
+                <i class="fa-solid fa-code"></i> Raw
+              </button>
+            </div>
+            <div class="output-actions">
+              <button class="btn btn-ghost" id="btn-copy-output" onclick="copyOutput()" title="Copy">
+                <i class="fa-solid fa-copy"></i> Copy
+              </button>
+              <button class="btn btn-ghost" id="btn-fullscreen" onclick="openFullscreen()" title="Xem toàn màn hình">
+                <i class="fa-solid fa-expand"></i>
+              </button>
+              <button class="btn btn-primary" id="btn-open-aistudio" onclick="openAIStudio()" title="Mở AI Studio">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> AI Studio
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rendered -->
+        <div id="output-rendered"></div>
+
+        <!-- Raw -->
+        <div id="output-raw">
+          <textarea id="output-raw-textarea" spellcheck="false" readonly></textarea>
+        </div>
+
+        <!-- Footer meta -->
+        <div class="token-info" id="output-meta">
+          <span><i class="fa-solid fa-clock"></i> <span id="meta-time">-</span></span>
+          <span><i class="fa-solid fa-font"></i> <span id="meta-chars">-</span> ký tự</span>
+          <span><i class="fa-solid fa-robot"></i> <span id="meta-model">-</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== HISTORY SECTION ===== -->
+    <div id="history-section">
+      <div class="history-header">
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử tạo</h3>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost" id="btn-export-history" onclick="exportHistory()" title="Xuất lịch sử">
+            <i class="fa-solid fa-file-export"></i> Xuất
+          </button>
+          <button class="btn btn-ghost" id="btn-clear-history" onclick="clearHistory()" title="Xóa tất cả">
+            <i class="fa-solid fa-trash"></i> Xóa tất cả
+          </button>
+        </div>
+      </div>
+      <div class="history-list" id="history-list">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ======================== SETTINGS MODAL ======================== -->
+  <div class="modal-overlay" id="modal-settings">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-key"></i> Cài đặt API Key</h3>
+        <button class="modal-close" onclick="closeSettings()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="api-key-input">
+          Google Gemini API Key
+        </label>
+        <div class="input-password-wrap">
+          <input type="password" id="api-key-input" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+          <button class="btn-toggle-pass" id="btn-toggle-apikey" onclick="toggleApiKeyVisibility()">
+            <i class="fa-solid fa-eye" id="apikey-eye-icon"></i>
+          </button>
+        </div>
+
+        <div class="api-guide">
+          <p><strong>Cách lấy API Key miễn phí:</strong></p>
+          <ol style="padding-left:16px; margin-top:6px; line-height:1.8">
+            <li>Truy cập <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI
+                Studio</a></li>
+            <li>Đăng nhập tài khoản Google</li>
+            <li>Click <strong>"Get API Key"</strong> → <strong>"Create API key"</strong></li>
+            <li>Copy key và dán vào ô trên</li>
+          </ol>
+          <p style="margin-top:8px; color: var(--success)"><i class="fa-solid fa-shield-halved"></i> API Key được lưu
+            cục bộ trên trình duyệt của bạn, không gửi lên server nào.</p>
+        </div>
+
+        <!-- Model selector in settings -->
+        <div style="margin-top:16px;">
+          <label class="field-label">Model mặc định</label>
+          <select id="model-select-settings">
+            <option value="gemini-flash-latest">Gemini Flash (Nhanh, khuyến nghị)</option>
+            <option value="gemini-3.1-pro-exp">Gemini 3.1 Pro (Chất lượng cao)</option>
+            <option value="gemini-flash-lite-latest">Gemini Flash Lite (Nhẹ, tiết kiệm)</option>
+            <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeSettings()">Hủy</button>
+        <button class="btn btn-primary" id="btn-save-settings" onclick="saveSettings()">
+          <i class="fa-solid fa-floppy-disk"></i> Lưu cài đặt
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== FULLSCREEN OUTPUT OVERLAY ======================== -->
+  <div class="fullscreen-output-overlay" id="fullscreen-overlay">
+    <div class="fullscreen-inner">
+      <div class="fullscreen-header">
+        <h3><i class="fa-solid fa-file-code"></i> System Instruction – Chế độ toàn màn hình</h3>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="copyOutput(); showToast('Đã copy!', 'success')">
+            <i class="fa-solid fa-copy"></i> Copy
+          </button>
+          <button class="btn btn-ghost" onclick="openAIStudio()">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> AI Studio
+          </button>
+          <button class="modal-close" onclick="closeFullscreen()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="fullscreen-body">
+        <textarea id="fullscreen-textarea" spellcheck="false" readonly
+          style="width:100%; min-height:100%; border:none; outline:none; font-family:'Consolas',monospace; font-size:13px; line-height:1.7; resize:none; background:transparent; color:var(--text-primary);"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== TOAST CONTAINER ======================== -->
+  <div id="toast-container"></div>
+
+  <!-- ======================== JAVASCRIPT ======================== -->
+  <script>
+    /* =============================================
+       CONSTANTS & STATE
+    ============================================= */
+    // Danh sách model với fallback
+    const MODELS = [
+      'gemini-flash-latest',
+      'gemini-3.1-pro-exp',
+      'gemini-flash-lite-latest',
+      'gemini-3.5-flash'
+    ];
+
+    let currentModel = localStorage.getItem('selected_model') || MODELS[0];
+    let currentOutput = '';
+    let uploadedImageData = null; // base64
+    let uploadedImageMime = null;
+    let generationStartTime = null;
+
+    /* =============================================
+       SYSTEM PROMPT TEMPLATE
+    ============================================= */
+    function buildSystemPrompt(userIdea, isFromImage = false) {
+      const sourceNote = isFromImage
+        ? 'Ý tưởng được phân tích từ ảnh/sơ đồ người dùng cung cấp.'
+        : 'Ý tưởng được nhập trực tiếp bởi người dùng.';
+
+      return `Bạn là chuyên gia thiết kế hệ thống AI và viết System Instruction cho Google AI Studio. Nhiệm vụ của bạn là phân tích ý tưởng ứng dụng, bổ sung các tính năng cần thiết còn thiếu, rồi tạo ra một System Instruction hoàn chỉnh, chuyên nghiệp.
+
+${sourceNote}
+
+**Ý tưởng ban đầu từ người dùng:**
+${userIdea}
+
+---
+
+Hãy tạo System Instruction hoàn chỉnh theo ĐÚNG định dạng sau. Không thêm bất kỳ giải thích nào bên ngoài khung định dạng này. Xuất ra nội dung đầy đủ, chi tiết:
+
+---
+
+# 🚀 YÊU CẦU TẠO ỨNG DỤNG WEB
+
+## 📝 MÔ TẢ Ý TƯỞNG
+
+[Mô tả chi tiết ý tưởng ứng dụng, bổ sung thêm các góc nhìn quan trọng chưa được đề cập, nêu rõ vấn đề mà app giải quyết]
+
+## 🎯 MỤC TIÊU ỨNG DỤNG
+
+[Nêu mục tiêu cụ thể, đo lường được. Ví dụ: Hệ thống hỗ trợ X giúp Y đạt Z]
+
+---
+
+## ⚡ CHỨC NĂNG YÊU CẦU
+
+[Liệt kê toàn bộ tính năng, bao gồm cả những tính năng bổ sung mà ý tưởng gốc chưa đề cập nhưng cần thiết. Format:
+- ✅ Tính năng 1
+- ✅ Tính năng 2
+- ✅ Tính năng bổ sung AI đề xuất 1
+...]
+
+---
+
+## 👥 ĐỐI TƯỢNG SỬ DỤNG
+
+[Xác định rõ người dùng mục tiêu]
+- 👤 [Nhóm người dùng chính]
+- 👤 [Nhóm người dùng phụ nếu có]
+
+---
+
+## 🏆 KẾT QUẢ MONG MUỐN
+
+[Kết quả cụ thể, có thể đo lường]
+- 🏆 [Kết quả 1]
+- 🏆 [Kết quả 2]
+
+---
+
+## 🛠️ YÊU CẦU KỸ THUẬT
+
+### Công nghệ bắt buộc:
+- **HTML5/CSS3/JavaScript ES6+** (Single Page Application)
+- **Gemini AI API:** Tích hợp Gemini cho các tính năng AI thông minh
+- **Responsive Design:** Mobile-first, hiển thị tốt trên mọi thiết bị
+- **LocalStorage:** Lưu trữ dữ liệu, settings và API Key
+- **Font tiếng Việt:** 'Be Vietnam Pro' (Google Fonts)
+- **Icons:** FontAwesome 6
+
+### Thư viện CDN phù hợp:
+[Dựa trên tính năng ứng dụng, đề xuất các thư viện CDN cần thiết. Ví dụ:
+- **Chart.js:** Biểu đồ và visualization
+- **Marked.js:** Parse markdown từ AI
+- **SheetJS:** Import/Export Excel
+- **html2pdf.js:** Xuất PDF
+- **SweetAlert2:** Popup thông báo]
+
+### Mô hình dữ liệu (Data Schema):
+
+\`\`\`javascript
+const AppData = {
+  // [Schema phù hợp với ứng dụng cụ thể]
+};
+\`\`\`
+
+### Tích hợp Gemini AI:
+\`\`\`javascript
+// Gọi Gemini API với fallback models
+const MODELS = ['gemini-flash-latest', 'gemini-3.1-pro-exp', 'gemini-flash-lite-latest'];
+
+async function callGeminiAI(prompt, modelIndex = 0) {
+  const API_KEY = localStorage.getItem('gemini_api_key');
+  if (!API_KEY) { showToast('Vui lòng nhập API Key!', 'error'); return null; }
+  
+  try {
+    const response = await fetch(
+      \`https://generativelanguage.googleapis.com/v1beta/models/\${MODELS[modelIndex]}:generateContent?key=\${API_KEY}\`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 8192 }
+        })
+      }
+    );
+    
+    if (response.status === 429 && modelIndex < MODELS.length - 1) {
+      return callGeminiAI(prompt, modelIndex + 1); // Fallback sang model tiếp theo
+    }
+    if (!response.ok) throw new Error(\`API Error: \${response.status}\`);
+    
+    const data = await response.json();
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  } catch (error) {
+    if (modelIndex < MODELS.length - 1) return callGeminiAI(prompt, modelIndex + 1);
+    showToast('Lỗi API: ' + error.message, 'error');
+    return null;
+  }
+}
+\`\`\`
+
+---
+
+## 🎨 YÊU CẦU GIAO DIỆN CHI TIẾT
+
+### Phong cách thiết kế:
+[Mô tả phong cách thiết kế phù hợp với ứng dụng. Bao gồm:
+- Style tổng thể (Modern/Corporate/Playful/...)
+- Bảng màu chủ đạo (hex codes cụ thể)
+- Typography
+- Animation style]
+
+- **Style:** [...]
+- **Màu sắc chủ đạo:** [Gradient cụ thể]
+- **Background:** [Màu nền]
+- **Text:** [Màu chữ]
+- **Success/Warning/Error:** [Màu trạng thái]
+- **Bo góc:** Border-radius cụ thể
+- **Shadow:** Box-shadow cụ thể
+- **Animation:** Mô tả hiệu ứng
+
+### Components cụ thể cho ứng dụng này:
+[Liệt kê các UI components đặc thù của ứng dụng, mô tả chi tiết từng component]
+
+- **[Component 1]:** [Mô tả]
+- **[Component 2]:** [Mô tả]
+[...]
+
+### Responsive Breakpoints:
+- **Mobile** (< 640px): [Mô tả layout mobile]
+- **Tablet** (640-1024px): [Mô tả layout tablet]
+- **Desktop** (> 1024px): [Mô tả layout desktop]
+
+---
+
+## 🔄 USER FLOW (Luồng sử dụng)
+
+[Mô tả chi tiết từng bước người dùng tương tác với app]
+
+1. [Bước 1]
+2. [Bước 2]
+3. [Bước 3]
+4. [...]
+
+---
+
+## 📋 OUTPUT BẮT BUỘC
+
+Tạo ra **ứng dụng web hoàn chỉnh tích hợp Gemini AI** với:
+
+### A. Cấu trúc:
+- [ ] File \`index.html\` duy nhất chứa HTML + CSS + JS
+- [ ] Code sạch, comment đầy đủ bằng tiếng Việt
+
+### B. Tích hợp AI:
+- [ ] Form nhập/lưu API Key (LocalStorage, type="password", toggle hiển thị)
+- [ ] Danh sách chọn Model AI (gemini-flash-latest, gemini-3.1-pro-exp, gemini-flash-lite-latest)
+- [ ] Cơ chế fallback tự động khi model gặp lỗi
+- [ ] Xử lý lỗi API (Rate limit 429, Invalid key, Network error) với thông báo tiếng Việt
+- [ ] Loading states (spinner/skeleton) khi đang gọi AI
+
+### C. Dữ liệu & UX:
+- [ ] Dữ liệu mẫu (Demo data) đủ để demo ngay tất cả tính năng
+- [ ] Backup/Restore dữ liệu (Export JSON, Import file)
+- [ ] Responsive hoàn toàn trên mobile/tablet/desktop
+- [ ] Empty states thân thiện khi chưa có dữ liệu
+- [ ] Validation form đầy đủ
+
+### D. Triển khai:
+- [ ] Chạy được ngay khi mở file HTML trong trình duyệt
+- [ ] Tương thích Vercel deployment
+- [ ] Nút Settings API Key kèm hướng dẫn luôn hiển thị trên Header
+
+---
+
+## 🚀 BẮT ĐẦU TẠO APP!
+
+Hãy tạo app "[Tên app phù hợp với ý tưởng]" với tất cả các tính năng và yêu cầu trên.
+
+**Lưu ý quan trọng:**
+1. App phải tích hợp Gemini AI và chạy được ngay khi mở file HTML
+2. Dữ liệu mẫu phải đủ để demo tất cả tính năng chính
+3. Giao diện phải WOW người dùng ngay từ lần đầu mở app
+4. Code phải có comment tiếng Việt và dễ maintain
+5. Xử lý edge cases: API lỗi, dữ liệu rỗng, mất mạng
+
+---
+
+**QUAN TRỌNG:** Hãy điền đầy đủ vào tất cả các mục [placeholder] với nội dung thực tế, cụ thể và chi tiết, phù hợp đúng với ý tưởng ứng dụng "${userIdea.substring(0, 100)}...". Không để lại bất kỳ placeholder nào.`;
+    }
+
+    /* =============================================
+       GEMINI API CALL
+    ============================================= */
+    async function callGeminiAPI(textPrompt, imageData = null, imageMime = null, modelIndex = 0) {
+      const apiKey = localStorage.getItem('gemini_api_key');
+      if (!apiKey) {
+        showToast('Vui lòng nhập API Key trong phần Settings!', 'error');
+        openSettings();
+        return null;
+      }
+
+      const modelToUse = MODELS[modelIndex] || currentModel;
+
+      // Build request body
+      const parts = [];
+      if (imageData) {
+        parts.push({ inline_data: { mime_type: imageMime, data: imageData } });
+      }
+      parts.push({ text: textPrompt });
+
+      const requestBody = {
+        contents: [{ parts }],
+        generationConfig: {
+          temperature: 0.75,
+          maxOutputTokens: 8192,
+          topP: 0.95,
+          topK: 40
+        }
+      };
+
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelToUse}:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestBody)
+          }
+        );
+
+        // Handle rate limit with fallback
+        if (resp.status === 429) {
+          if (modelIndex < MODELS.length - 1) {
+            showToast(`Model ${modelToUse} bị giới hạn, đang thử model tiếp theo...`, 'warning');
+            return callGeminiAPI(textPrompt, imageData, imageMime, modelIndex + 1);
+          }
+          throw new Error('Tất cả model đều đang bị giới hạn tốc độ (Rate limit). Vui lòng thử lại sau ít phút.');
+        }
+
+        if (resp.status === 400) {
+          const errData = await resp.json().catch(() => ({}));
+          const msg = errData?.error?.message || 'Yêu cầu không hợp lệ';
+          throw new Error(`Lỗi 400: ${msg}`);
+        }
+
+        if (resp.status === 403 || resp.status === 401) {
+          throw new Error('API Key không hợp lệ hoặc không có quyền truy cập. Vui lòng kiểm tra lại API Key.');
+        }
+
+        if (!resp.ok) {
+          throw new Error(`Lỗi máy chủ: HTTP ${resp.status}`);
+        }
+
+        const data = await resp.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (!text) {
+          // Check for safety block
+          const reason = data?.candidates?.[0]?.finishReason;
+          if (reason === 'SAFETY') {
+            throw new Error('Nội dung bị chặn bởi bộ lọc an toàn của Google. Vui lòng điều chỉnh ý tưởng.');
+          }
+          throw new Error('Không nhận được phản hồi từ AI. Vui lòng thử lại.');
+        }
+
+        return { text, model: modelToUse };
+
+      } catch (err) {
+        if (err.name === 'TypeError' && err.message.includes('fetch')) {
+          throw new Error('Không thể kết nối mạng. Kiểm tra kết nối Internet của bạn.');
+        }
+        throw err;
+      }
+    }
+
+    /* =============================================
+       GENERATE FLOW
+    ============================================= */
+    async function generate(idea, imageData = null, imageMime = null) {
+      const apiKey = localStorage.getItem('gemini_api_key');
+      if (!apiKey || apiKey.trim().length < 10) {
+        openSettings();
+        showToast('Vui lòng nhập API Key trước khi tạo!', 'error');
+        return;
+      }
+
+      if (!idea || idea.trim().length < 10) {
+        showToast('Vui lòng mô tả ý tưởng ứng dụng (tối thiểu 10 ký tự)', 'warning');
+        return;
+      }
+
+      // Show loading
+      showLoading(true);
+      generationStartTime = Date.now();
+      animateLoadingSteps();
+
+      try {
+        const prompt = buildSystemPrompt(idea.trim(), !!imageData);
+        const result = await callGeminiAPI(prompt, imageData, imageMime);
+
+        if (!result) {
+          showLoading(false);
+          return;
+        }
+
+        const elapsed = ((Date.now() - generationStartTime) / 1000).toFixed(1);
+        currentOutput = result.text;
+
+        // Render output
+        renderOutput(result.text, elapsed, result.model);
+
+        // Save to history
+        saveToHistory({
+          idea: idea.trim().substring(0, 200),
+          output: result.text,
+          model: result.model,
+          time: new Date().toISOString(),
+          elapsed,
+          type: imageData ? 'image' : 'text'
+        });
+
+        renderHistory();
+        showToast('Tạo System Instruction thành công! 🎉', 'success');
+
+      } catch (err) {
+        showToast('Lỗi: ' + err.message, 'error');
+        console.error('[Generate Error]', err);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    /* =============================================
+       RENDER OUTPUT
+    ============================================= */
+    function renderOutput(text, elapsed, model) {
+      // Rendered view
+      const rendered = document.getElementById('output-rendered');
+      rendered.innerHTML = marked.parse(text);
+
+      // Raw view
+      const rawTA = document.getElementById('output-raw-textarea');
+      rawTA.value = text;
+
+      // Fullscreen textarea
+      document.getElementById('fullscreen-textarea').value = text;
+
+      // Meta
+      document.getElementById('meta-time').textContent = elapsed + 's';
+      document.getElementById('meta-chars').textContent = text.length.toLocaleString('vi');
+      document.getElementById('meta-model').textContent = model;
+
+      // Show section
+      const outputSection = document.getElementById('output-section');
+      outputSection.classList.add('active');
+      outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      switchView('rendered');
+    }
+
+    /* =============================================
+       LOADING ANIMATION
+    ============================================= */
+    let loadingStepInterval = null;
+
+    function showLoading(show) {
+      const section = document.getElementById('loading-section');
+      const card = section.closest('.card');
+
+      if (show) {
+        section.classList.add('active');
+        // Disable generate buttons
+        document.getElementById('btn-generate-text').disabled = true;
+        document.getElementById('btn-generate-image').disabled = true;
+      } else {
+        section.classList.remove('active');
+        document.getElementById('btn-generate-text').disabled = false;
+        document.getElementById('btn-generate-image').disabled = false;
+        if (loadingStepInterval) clearInterval(loadingStepInterval);
+        // Reset steps
+        document.querySelectorAll('.loading-step').forEach((el, i) => {
+          el.classList.remove('active', 'done');
+          el.querySelector('.step-icon i').className = 'fa-regular fa-circle';
+          if (i === 0) el.classList.add('active');
+        });
+      }
+    }
+
+    function animateLoadingSteps() {
+      const steps = document.querySelectorAll('.loading-step');
+      let current = 0;
+
+      // Reset
+      steps.forEach(s => { s.classList.remove('active', 'done'); s.querySelector('.step-icon i').className = 'fa-regular fa-circle'; });
+      steps[0].classList.add('active');
+      steps[0].querySelector('.step-icon i').className = 'fa-solid fa-circle-dot';
+
+      loadingStepInterval = setInterval(() => {
+        if (current < steps.length - 1) {
+          steps[current].classList.remove('active');
+          steps[current].classList.add('done');
+          steps[current].querySelector('.step-icon i').className = 'fa-solid fa-circle-check';
+          current++;
+          steps[current].classList.add('active');
+          steps[current].querySelector('.step-icon i').className = 'fa-solid fa-circle-dot';
+        }
+      }, 2200);
+    }
+
+    /* =============================================
+       VIEW SWITCHING
+    ============================================= */
+    function switchView(mode) {
+      const rendered = document.getElementById('output-rendered');
+      const raw = document.getElementById('output-raw');
+      const btnR = document.getElementById('btn-view-rendered');
+      const btnRaw = document.getElementById('btn-view-raw');
+
+      if (mode === 'rendered') {
+        rendered.style.display = 'block';
+        raw.style.display = 'none';
+        btnR.classList.add('active');
+        btnRaw.classList.remove('active');
+      } else {
+        rendered.style.display = 'none';
+        raw.style.display = 'block';
+        btnR.classList.remove('active');
+        btnRaw.classList.add('active');
+      }
+    }
+
+    /* =============================================
+       COPY OUTPUT
+    ============================================= */
+    function copyOutput() {
+      if (!currentOutput) { showToast('Chưa có nội dung để copy', 'warning'); return; }
+      navigator.clipboard.writeText(currentOutput)
+        .then(() => {
+          showToast('Đã copy System Instruction vào clipboard! ✅', 'success');
+          const btn = document.getElementById('btn-copy-output');
+          const orig = btn.innerHTML;
+          btn.innerHTML = '<i class="fa-solid fa-check"></i> Đã copy!';
+          setTimeout(() => { btn.innerHTML = orig; }, 2000);
+        })
+        .catch(() => {
+          // Fallback
+          const ta = document.createElement('textarea');
+          ta.value = currentOutput;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Đã copy!', 'success');
+        });
+    }
+
+    /* =============================================
+       OPEN AI STUDIO
+    ============================================= */
+    function openAIStudio() {
+      window.open('https://aistudio.google.com/prompts/new_chat', '_blank', 'noopener');
+      showToast('Mở AI Studio – Hãy paste System Instruction vào ô "System instructions"', 'info');
+    }
+
+    /* =============================================
+       FULLSCREEN
+    ============================================= */
+    function openFullscreen() {
+      document.getElementById('fullscreen-overlay').classList.add('active');
+    }
+
+    function closeFullscreen() {
+      document.getElementById('fullscreen-overlay').classList.remove('active');
+    }
+
+    document.getElementById('fullscreen-overlay').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('fullscreen-overlay')) closeFullscreen();
+    });
+
+    /* =============================================
+       SETTINGS MODAL
+    ============================================= */
+    function openSettings() {
+      const modal = document.getElementById('modal-settings');
+      modal.classList.add('active');
+
+      const key = localStorage.getItem('gemini_api_key') || '';
+      document.getElementById('api-key-input').value = key;
+
+      const model = localStorage.getItem('selected_model') || MODELS[0];
+      document.getElementById('model-select-settings').value = model;
+    }
+
+    function closeSettings() {
+      document.getElementById('modal-settings').classList.remove('active');
+    }
+
+    function saveSettings() {
+      const key = document.getElementById('api-key-input').value.trim();
+      const model = document.getElementById('model-select-settings').value;
+
+      if (key) {
+        localStorage.setItem('gemini_api_key', key);
+      } else {
+        localStorage.removeItem('gemini_api_key');
+      }
+
+      localStorage.setItem('selected_model', model);
+      currentModel = model;
+      updateModelUI(model);
+      updateApiStatusBadge();
+      closeSettings();
+      showToast('Đã lưu cài đặt thành công! ✅', 'success');
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('api-key-input');
+      const icon = document.getElementById('apikey-eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+      }
+    }
+
+    // Close modal on overlay click
+    document.getElementById('modal-settings').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('modal-settings')) closeSettings();
+    });
+
+    /* =============================================
+       API STATUS BADGE
+    ============================================= */
+    function updateApiStatusBadge() {
+      const key = localStorage.getItem('gemini_api_key');
+      const badge = document.getElementById('api-status-badge');
+      const ribbon = document.getElementById('api-hint-ribbon');
+
+      if (key && key.length > 10) {
+        badge.classList.remove('missing');
+        ribbon.style.display = 'none';
+      } else {
+        badge.classList.add('missing');
+        ribbon.style.display = 'block';
+      }
+    }
+
+    /* =============================================
+       MODEL PILLS UI
+    ============================================= */
+    function updateModelUI(model) {
+      document.querySelectorAll('.model-pill').forEach(pill => {
+        pill.classList.toggle('active', pill.dataset.model === model);
+      });
+    }
+
+    document.getElementById('model-pills').addEventListener('click', (e) => {
+      const pill = e.target.closest('.model-pill');
+      if (!pill) return;
+      currentModel = pill.dataset.model;
+      localStorage.setItem('selected_model', currentModel);
+      updateModelUI(currentModel);
+      showToast(`Đã chọn model: ${pill.textContent.trim().replace('Default', '').trim()}`, 'info');
+    });
+
+    /* =============================================
+       SETTINGS BUTTON
+    ============================================= */
+    document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+
+    /* =============================================
+       TEXT GENERATION
+    ============================================= */
+    document.getElementById('btn-generate-text').addEventListener('click', () => {
+      const idea = document.getElementById('idea-input').value.trim();
+      generate(idea);
+    });
+
+    // Char counter
+    document.getElementById('idea-input').addEventListener('input', function () {
+      document.getElementById('char-count').textContent = this.value.length + ' ký tự';
+    });
+
+    // Ctrl+Enter to generate
+    document.getElementById('idea-input').addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'Enter') {
+        document.getElementById('btn-generate-text').click();
+      }
+    });
+
+    // Example chips
+    document.querySelectorAll('.tip-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const idea = chip.dataset.idea;
+        document.getElementById('idea-input').value = idea;
+        document.getElementById('char-count').textContent = idea.length + ' ký tự';
+        // Switch to text tab
+        switchTab('tab-text');
+      });
+    });
+
+    /* =============================================
+       TABS
+    ============================================= */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+      document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    /* =============================================
+       IMAGE UPLOAD
+    ============================================= */
+    const uploadZone = document.getElementById('upload-zone');
+    const fileInput = document.getElementById('file-input');
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) handleImageFile(file);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) handleImageFile(file);
+    });
+
+    function handleImageFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('Vui lòng chọn file ảnh (JPG, PNG, WEBP, GIF)', 'error');
+        return;
+      }
+
+      const maxSize = 5 * 1024 * 1024; // 5MB
+      if (file.size > maxSize) {
+        showToast('File ảnh vượt quá 5MB. Vui lòng chọn ảnh nhỏ hơn.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        const base64 = dataUrl.split(',')[1];
+        uploadedImageData = base64;
+        uploadedImageMime = file.type;
+
+        document.getElementById('image-preview').src = dataUrl;
+        document.getElementById('image-preview-wrap').style.display = 'block';
+        uploadZone.style.display = 'none';
+
+        showToast('Đã tải ảnh thành công!', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('btn-remove-image').addEventListener('click', () => {
+      uploadedImageData = null;
+      uploadedImageMime = null;
+      document.getElementById('image-preview').src = '';
+      document.getElementById('image-preview-wrap').style.display = 'none';
+      uploadZone.style.display = 'block';
+      fileInput.value = '';
+    });
+
+    /* Image generate button */
+    document.getElementById('btn-generate-image').addEventListener('click', () => {
+      if (!uploadedImageData) {
+        showToast('Vui lòng tải lên ảnh trước!', 'warning');
+        return;
+      }
+      const extraCtx = document.getElementById('image-context').value.trim();
+      const ideaText = extraCtx
+        ? `[Phân tích từ ảnh đính kèm] ${extraCtx}`
+        : '[Phân tích từ ảnh đính kèm – hãy mô tả và suy luận ý tưởng ứng dụng từ nội dung ảnh]';
+      generate(ideaText, uploadedImageData, uploadedImageMime);
+    });
+
+    /* =============================================
+       HISTORY
+    ============================================= */
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem('instruction_history') || '[]');
+      } catch { return []; }
+    }
+
+    function saveToHistory(item) {
+      const history = loadHistory();
+      history.unshift({ ...item, id: Date.now() });
+      // Keep last 20
+      if (history.length > 20) history.length = 20;
+      localStorage.setItem('instruction_history', JSON.stringify(history));
+    }
+
+    function renderHistory() {
+      const history = loadHistory();
+      const list = document.getElementById('history-list');
+
+      if (!history.length) {
+        list.innerHTML = `
+        <div class="empty-history">
+          <i class="fa-regular fa-clock"></i>
+          <p>Chưa có lịch sử tạo</p>
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = history.map(item => `
+      <div class="history-item" data-id="${item.id}">
+        <div class="history-item-icon">
+          <i class="fa-solid ${item.type === 'image' ? 'fa-image' : 'fa-pen'}"></i>
+        </div>
+        <div class="history-item-content">
+          <div class="history-item-idea">${escapeHtml(item.idea)}</div>
+          <div class="history-item-meta">
+            <span><i class="fa-regular fa-calendar"></i> ${formatDate(item.time)}</span>
+            <span><i class="fa-solid fa-robot"></i> ${item.model || '-'}</span>
+            <span><i class="fa-solid fa-clock"></i> ${item.elapsed}s</span>
+          </div>
+        </div>
+        <div class="history-item-actions">
+          <button class="btn-icon" title="Xem lại" onclick="restoreHistory(${item.id})">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+          <button class="btn-icon" title="Copy" onclick="copyHistoryItem(${item.id})">
+            <i class="fa-solid fa-copy"></i>
+          </button>
+          <button class="btn-icon danger" title="Xóa" onclick="deleteHistoryItem(${item.id})">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    `).join('');
+    }
+
+    function restoreHistory(id) {
+      const item = loadHistory().find(h => h.id === id);
+      if (!item) return;
+      currentOutput = item.output;
+      renderOutput(item.output, item.elapsed, item.model);
+      showToast('Đã khôi phục từ lịch sử', 'info');
+    }
+
+    function copyHistoryItem(id) {
+      const item = loadHistory().find(h => h.id === id);
+      if (!item) return;
+      navigator.clipboard.writeText(item.output)
+        .then(() => showToast('Đã copy!', 'success'))
+        .catch(() => showToast('Không thể copy', 'error'));
+    }
+
+    function deleteHistoryItem(id) {
+      let history = loadHistory().filter(h => h.id !== id);
+      localStorage.setItem('instruction_history', JSON.stringify(history));
+      renderHistory();
+      showToast('Đã xóa mục này', 'info');
+    }
+
+    function clearHistory() {
+      if (!confirm('Bạn có chắc muốn xóa toàn bộ lịch sử?')) return;
+      localStorage.removeItem('instruction_history');
+      renderHistory();
+      showToast('Đã xóa toàn bộ lịch sử', 'info');
+    }
+
+    function exportHistory() {
+      const history = loadHistory();
+      if (!history.length) { showToast('Không có lịch sử để xuất', 'warning'); return; }
+      const blob = new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `instruction-history-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất lịch sử!', 'success');
+    }
+
+    /* =============================================
+       TOAST
+    ============================================= */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('hiding');
+        setTimeout(() => toast.remove(), 350);
+      }, 3500);
+    }
+
+    /* =============================================
+       HELPERS
+    ============================================= */
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatDate(iso) {
+      try {
+        return new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      } catch { return iso; }
+    }
+
+    /* =============================================
+       KEYBOARD SHORTCUTS
+    ============================================= */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeSettings();
+        closeFullscreen();
+      }
+    });
+
+    /* =============================================
+       INIT
+    ============================================= */
+    function init() {
+      // Load saved model
+      const savedModel = localStorage.getItem('selected_model');
+      if (savedModel && MODELS.includes(savedModel)) {
+        currentModel = savedModel;
+        updateModelUI(savedModel);
+      } else {
+        updateModelUI(MODELS[0]);
+      }
+
+      // API status
+      updateApiStatusBadge();
+
+      // Render history
+      renderHistory();
+
+      // Disable hint ribbon after 8s if no key
+      setTimeout(() => {
+        const key = localStorage.getItem('gemini_api_key');
+        if (!key) {
+          // Keep it visible
+        }
+      }, 8000);
+    }
+
+    init();
+  </script>
+
+</body>
+
+</html>
